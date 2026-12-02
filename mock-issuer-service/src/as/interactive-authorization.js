@@ -112,6 +112,9 @@ export default async function interactiveAuthorizationHandler(req, res) {
       redirect_uri: session.redirect_uri,
       scope: "openid",
       created_at: Date.now(),
+      // Mock-only: same hand-off as /as/login. Copy offer mDL status onto the
+      // auth code so /token → /credential can issue the matching profile.
+      // Not an OpenID4VCI authorize field; client never sends this.
       mdocStatus: session.mdocStatus || null,
     });
 

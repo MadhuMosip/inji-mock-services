@@ -10,19 +10,30 @@ const STATUS_LISTS = {
   "1": { bits: 2, values: [0, 1, 2, 0] },
 };
 
+// Real status-list values only (bits=2): 0 valid, 1 revoked, 2 suspended.
 export const MDOC_STATUSES = {
   valid: { idx: 0, givenName: "Valid", documentNumber: "MDL-VALID" },
   revoked: { idx: 1, givenName: "Revoked", documentNumber: "MDL-REVOKED" },
   suspended: { idx: 2, givenName: "Suspended", documentNumber: "MDL-SUSPENDED" },
-  // Index 3 is already status value 0 (VALID). Expiry comes from the mdoc
-  // validity period, not from a status-list value.
-  expired: { idx: 3, givenName: "Expired", documentNumber: "MDL-EXPIRED", credentialExpired: true },
 };
 
-export const MDOC_STATUS_OPTIONS = new Set(Object.keys(MDOC_STATUSES));
+// Mock issuance profiles for QR/catalog. "expired" is NOT a status-list state —
+// it still points at a VALID list index (3 → value 0) and marks the mdoc
+// validityInfo as already expired so callers can test soft-expiry separately.
+export const MDOC_ISSUE_PROFILES = {
+  ...MDOC_STATUSES,
+  expired: {
+    idx: 3,
+    givenName: "Expired",
+    documentNumber: "MDL-EXPIRED",
+    credentialExpired: true,
+  },
+};
 
-// Wallet catalog entries. MdocVerifiableCredential stays the valid card so the
-// existing issuer selection still downloads a storable credential.
+export const MDOC_STATUS_OPTIONS = new Set(Object.keys(MDOC_ISSUE_PROFILES));
+
+// Catalog config ids → issuance profile. MdocVerifiableCredential stays the
+// valid card so the existing issuer selection still downloads a storable credential.
 export const MDOC_CONFIG_STATUS = {
   MdocVerifiableCredential: "valid",
   MdocRevokedVerifiableCredential: "revoked",
@@ -31,7 +42,7 @@ export const MDOC_CONFIG_STATUS = {
 };
 
 export function resolveMdocStatus(value) {
-  return MDOC_STATUSES[value] ? value : "valid";
+  return MDOC_ISSUE_PROFILES[value] ? value : "valid";
 }
 
 export function statusForMdocRequest(configId, tokenStatus) {
@@ -48,7 +59,7 @@ export function statusListUri(id = "1") {
 
 export function resolveIssuedMdocStatus(configId, tokenStatus) {
   const status = statusForMdocRequest(configId, tokenStatus);
-  return { ...MDOC_STATUSES[status], listId: "1" };
+  return { ...MDOC_ISSUE_PROFILES[status], listId: "1" };
 }
 
 export function buildStatusBits(values = STATUS_LISTS["1"].values, bits = STATUS_LISTS["1"].bits) {

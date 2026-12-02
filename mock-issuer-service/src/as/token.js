@@ -234,6 +234,8 @@ export default async function tokenHandler(req, res) {
     tokenType,
     dpopThumbprint,   // null for Bearer tokens
     testError: credentialTestError,
+    // Mock-only server state for /credential — not returned in the token JSON.
+    // Carries the QR/offer mDL status (valid|revoked|suspended|expired).
     mdocStatus,
   });
   if (credentialTestError) stageTestErrorStore.delete("credential");

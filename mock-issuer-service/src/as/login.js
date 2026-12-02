@@ -46,6 +46,9 @@ export default function loginHandler(req, res) {
     nonce: nonce || null,
     created_at: Date.now(),
     testError: issuerStateEntry?.testError || null,
+    // Mock-only: QR/offer chose valid|revoked|suspended|expired. Carry it on the
+    // auth code so /token → /credential can issue the matching status-list index.
+    // Not an OpenID4VCI authorize parameter.
     mdocStatus: issuerStateEntry?.mdocStatus || null,
   });
   console.log(

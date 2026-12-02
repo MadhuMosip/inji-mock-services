@@ -237,7 +237,7 @@ function mdocConfiguration(displayName) {
     credential_signing_alg_values_supported: ["ES256"],
     proof_types_supported: {
       jwt: {
-        proof_signing_alg_values_supported: ["RS256", "ES256"],
+        proof_signing_alg_values_supported: ["ES256"],
       },
     },
     doctype: "org.iso.18013.5.1.mDL",
