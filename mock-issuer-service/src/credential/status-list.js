@@ -8,6 +8,8 @@ import { getIssuerCredential } from "./issuer-cert.js";
 // Bits are packed from the least significant bit.
 const STATUS_LISTS = {
   "1": { bits: 2, values: [0, 1, 2, 0] },
+  // Same packed bits as list 1, but the handler returns a CWT with a broken signature.
+  "invalid": { bits: 2, values: [0, 1, 2, 0], corruptSignature: true },
 };
 
 // Real status-list values only (bits=2): 0 valid, 1 revoked, 2 suspended.
@@ -28,6 +30,13 @@ export const MDOC_ISSUE_PROFILES = {
     documentNumber: "MDL-EXPIRED",
     credentialExpired: true,
   },
+  // Status bits stay VALID (index 0). The referenced CWT signature is invalid.
+  "invalid-cwt": {
+    idx: 0,
+    givenName: "InvalidCwt",
+    documentNumber: "MDL-INVALID-CWT",
+    listId: "invalid",
+  },
 };
 
 export const MDOC_STATUS_OPTIONS = new Set(Object.keys(MDOC_ISSUE_PROFILES));
@@ -39,6 +48,7 @@ export const MDOC_CONFIG_STATUS = {
   MdocRevokedVerifiableCredential: "revoked",
   MdocSuspendedVerifiableCredential: "suspended",
   MdocExpiredVerifiableCredential: "expired",
+  MdocStatusListInvalidCredential: "invalid-cwt",
 };
 
 export function resolveMdocStatus(value) {
@@ -59,7 +69,8 @@ export function statusListUri(id = "1") {
 
 export function resolveIssuedMdocStatus(configId, tokenStatus) {
   const status = statusForMdocRequest(configId, tokenStatus);
-  return { ...MDOC_ISSUE_PROFILES[status], listId: "1" };
+  const profile = MDOC_ISSUE_PROFILES[status];
+  return { ...profile, listId: profile.listId || "1" };
 }
 
 export function buildStatusBits(values = STATUS_LISTS["1"].values, bits = STATUS_LISTS["1"].bits) {
@@ -117,8 +128,15 @@ export function statusListHandler(req, res) {
   }
 
   const uri = statusListUri(req.params.id);
-  const token = createStatusListCwt(uri, list.bits, list.values);
-  console.log(`Serving mDoc status list CWT at ${uri} bits=${list.bits} (${token.length} bytes)`);
+  const token = Buffer.from(createStatusListCwt(uri, list.bits, list.values));
+  if (list.corruptSignature) {
+    token[token.length - 1] ^= 0xff;
+  }
+  console.log(
+    `Serving mDoc status list CWT at ${uri} bits=${list.bits} (${token.length} bytes)${
+      list.corruptSignature ? " signature=invalid" : ""
+    }`,
+  );
   res.status(200);
   res.setHeader("Content-Type", "application/statuslist+cwt");
   res.setHeader("Cache-Control", "no-store");

@@ -34,6 +34,7 @@ const CONFIG_TO_FORMAT = {
   MdocRevokedVerifiableCredential: "mso_mdoc",
   MdocSuspendedVerifiableCredential: "mso_mdoc",
   MdocExpiredVerifiableCredential: "mso_mdoc",
+  MdocStatusListInvalidCredential: "mso_mdoc",
   PhotoIdVerifiableCredential: "mso_mdoc",
 };
 

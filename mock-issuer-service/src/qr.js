@@ -618,6 +618,7 @@ function renderPage(options, pin = null, configError = null, jsonFieldText = {})
                 ${optionButton("mdocStatus", "revoked", options.mdocStatus, "Revoked", "Index 1. Status value 1.")}
                 ${optionButton("mdocStatus", "suspended", options.mdocStatus, "Suspended", "Index 2. Status value 2.")}
                 ${optionButton("mdocStatus", "expired", options.mdocStatus, "Expired", "mDL validity expired; status list index 3 stays VALID.")}
+                ${optionButton("mdocStatus", "invalid-cwt", options.mdocStatus, "Invalid CWT", "Status list CWT signature is invalid.")}
               </div>
             </div>
             ` : ""}
@@ -649,7 +650,13 @@ function renderPage(options, pin = null, configError = null, jsonFieldText = {})
             ${options.credential === "mdoc" ? `
             <li>
               <strong>Status list</strong>
-              <code>${escapeHtml(options.mdocStatus === "expired" ? "document expired; status list index 3 is VALID" : options.mdocStatus)} at ${escapeHtml(ISSUER)}/statuslists/1</code>
+              <code>${escapeHtml(
+                options.mdocStatus === "expired"
+                  ? "document expired; status list index 3 is VALID"
+                  : options.mdocStatus === "invalid-cwt"
+                    ? "VALID bits; CWT signature is invalid"
+                    : options.mdocStatus,
+              )} at ${escapeHtml(ISSUER)}/statuslists/${options.mdocStatus === "invalid-cwt" ? "invalid" : "1"}</code>
             </li>
             ` : ""}
           </ul>

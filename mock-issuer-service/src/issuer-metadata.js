@@ -270,6 +270,7 @@ function mdocConfigurations() {
     MdocRevokedVerifiableCredential: mdocConfiguration("mDL Revoked"),
     MdocSuspendedVerifiableCredential: mdocConfiguration("mDL Suspended"),
     MdocExpiredVerifiableCredential: mdocConfiguration("mDL Expired"),
+    MdocStatusListInvalidCredential: mdocConfiguration("mDL Invalid Status"),
   };
 }
 
