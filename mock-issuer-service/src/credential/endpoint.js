@@ -32,7 +32,7 @@ const CONFIG_TO_FORMAT = {
   SdJwtVerifiableCredential: "vc+sd-jwt",
   MdocVerifiableCredential: "mso_mdoc",
   MdocRevokedVerifiableCredential: "mso_mdoc",
-  MdocSuspendedVerifiableCredential: "mso_mdoc",
+  MdocStatusListSuspendedCredential: "mso_mdoc",
   MdocExpiredVerifiableCredential: "mso_mdoc",
   MdocStatusListInvalidCredential: "mso_mdoc",
   PhotoIdVerifiableCredential: "mso_mdoc",
@@ -288,8 +288,8 @@ export default async function credentialEndpoint(req, res) {
             namespaces: {
               "org.iso.18013.5.1": {
                 ...STATIC_MDL_MDOC["org.iso.18013.5.1"],
-                given_name: profile.givenName,
-                family_name: "mDL",
+                given_name: "Rahul",
+                family_name: "Sharma",
                 document_number: profile.documentNumber,
                 issuing_country: "IN",
                 issuing_authority: "Mock Issuer",
