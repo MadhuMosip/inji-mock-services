@@ -4,6 +4,7 @@ const {CompactSign, importJWK} = require('jose');
 
 const {ed25519PrivateKey, publicKeyId, es256PrivateKey, es256PublicKeyId, CLIENT_ID_PREFIXES, SIGNING_ALGORITHMS} = require("./constants");
 const {createX509HashJWT} = require("./x509Hash");
+const {createX509SanDnsJWT} = require("./x509SanDns");
 
 const jwtHeader =   {
     "typ": "oauth-authz-req+jwt",
@@ -54,6 +55,9 @@ async function createES256JWT(payload) {
 async function createRequestObjectJWT(clientIdPrefix, payload, signingAlg = SIGNING_ALGORITHMS.EDDSA) {
     if (clientIdPrefix === CLIENT_ID_PREFIXES.X509_HASH) {
         return createX509HashJWT(payload);
+    }
+    if (clientIdPrefix === CLIENT_ID_PREFIXES.X509_SAN_DNS) {
+        return createX509SanDnsJWT(payload);
     }
     if (signingAlg === SIGNING_ALGORITHMS.ES256) {
         return createES256JWT(payload);

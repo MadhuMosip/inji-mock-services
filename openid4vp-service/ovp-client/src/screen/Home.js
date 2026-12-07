@@ -74,7 +74,8 @@ const Home = () => {
         {name: CLIENT_ID_PREFIXES.PRE_REGISTERED},
         {name: CLIENT_ID_PREFIXES.REDIRECT_URI},
         {name: CLIENT_ID_PREFIXES.DID},
-        {name: CLIENT_ID_PREFIXES.X509_HASH}
+        {name: CLIENT_ID_PREFIXES.X509_HASH},
+        {name: CLIENT_ID_PREFIXES.X509_SAN_DNS}
     ];
 
     const handleClientIdPrefixClick = (endpointObj) => {
@@ -125,7 +126,8 @@ const Home = () => {
                             <span role="img" aria-label="emoji" style={styles.emoji}>
                                 {e.name === CLIENT_ID_PREFIXES.PRE_REGISTERED ? '🔐' :
                                     e.name === CLIENT_ID_PREFIXES.REDIRECT_URI ? '🔄' :
-                                        e.name === CLIENT_ID_PREFIXES.X509_HASH ? '📜' : '🆔'}
+                                        e.name === CLIENT_ID_PREFIXES.X509_HASH ? '📜' :
+                                            e.name === CLIENT_ID_PREFIXES.X509_SAN_DNS ? '🌐' : '🆔'}
                             </span>
                             <Button
                                 onClick={() => handleClientIdPrefixClick(e)}

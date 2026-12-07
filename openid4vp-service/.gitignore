@@ -8,3 +8,6 @@
 .DS_Store
 ./build
 node_modules/
+# x509_san_dns test Root CA, verifier certificate and keys, generated locally by x509/generate-san-dns-*.sh
+x509/san-dns-*.pem
+x509/.san-dns-work.*

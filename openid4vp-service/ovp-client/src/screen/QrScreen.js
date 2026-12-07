@@ -61,14 +61,14 @@ const QrScreen = () => {
     const navigate = useNavigate();
     const [, setLayoutTick] = useState(0);
 
-    // x509_hash exists only in version-1.0 and supports only signed requests, and a request by value is too large for a QR code
-    const isX509Hash = state?.name === CLIENT_ID_PREFIXES.X509_HASH;
-    const specVersions = isX509Hash ? [SPEC_VERSIONS.V_1_0] : Object.values(SPEC_VERSIONS);
-    const [isByValue, setIsByValue] = useState(!isX509Hash);
-    const [isByReference, setIsByReference] = useState(isX509Hash);
+    // x509_hash and x509_san_dns exist only in version-1.0 and support only signed requests, and a request by value is too large for a QR code
+    const isX509Prefix = state?.name === CLIENT_ID_PREFIXES.X509_HASH || state?.name === CLIENT_ID_PREFIXES.X509_SAN_DNS;
+    const specVersions = isX509Prefix ? [SPEC_VERSIONS.V_1_0] : Object.values(SPEC_VERSIONS);
+    const [isByValue, setIsByValue] = useState(!isX509Prefix);
+    const [isByReference, setIsByReference] = useState(isX509Prefix);
     const [selectedSpec, setSelectedSpec] = useState(Object.values(SPEC_VERSIONS)[0]);
     const [selectedResponseMode, setSelectedResponseMode] = useState(Object.values(RESPONSE_MODES)[0]);
-    const [isRequestSigned, setIsRequestSigned] = useState(isX509Hash);
+    const [isRequestSigned, setIsRequestSigned] = useState(isX509Prefix);
     const canChooseSigningAlg = state?.name === CLIENT_ID_PREFIXES.PRE_REGISTERED || state?.name === CLIENT_ID_PREFIXES.DID;
     const [selectedSigningAlg, setSelectedSigningAlg] = useState(Object.values(SIGNING_ALGORITHMS)[0]);
     const signingAlgToRequest = canChooseSigningAlg ? selectedSigningAlg : undefined;
@@ -176,7 +176,7 @@ const QrScreen = () => {
             selectedResponseMode={selectedResponseMode}
             isRequestSigned={isRequestSigned}
             specVersions={specVersions}
-            isSigningOptional={!isX509Hash}
+            isSigningOptional={!isX509Prefix}
             signingAlgs={canChooseSigningAlg ? Object.values(SIGNING_ALGORITHMS) : []}
             selectedSigningAlg={selectedSigningAlg}
             onRequestModeChange={handleRequestModeChange}

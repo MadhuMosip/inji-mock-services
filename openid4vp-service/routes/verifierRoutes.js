@@ -17,6 +17,7 @@ const {
 const { finalAuthRequestMap } = require('../inputData');
 const { getVerifierMetadata } = require('../VerifierMetadata');
 const { resolveOverrides, applyDraftOverrides } = require('../services/verifierFlow');
+const { x509SanDnsStatus } = require('../x509SanDns');
 
 function createUrlWithParams(params) {
     const baseUrl = 'openid4vp://authorize';
@@ -55,6 +56,14 @@ function withEs256Did(inputData, clientIdPrefix, signingAlg) {
 
 function isSupportedSpecVersion(specVersion) {
     return Object.values(SPEC_VERSIONS).includes(specVersion);
+}
+
+// x509_san_dns needs a certificate for the host of baseUrl, see x509SanDns.js
+function x509SanDnsDisabledMessage(clientIdPrefix) {
+    if (clientIdPrefix !== CLIENT_ID_PREFIXES.X509_SAN_DNS || x509SanDnsStatus.enabled) {
+        return null;
+    }
+    return `Bad Request: ${clientIdPrefix} is disabled: ${x509SanDnsStatus.reason}`;
 }
 
 // Normalize client_id_prefix input and validate spec version compatibility
@@ -171,6 +180,12 @@ function registerVerifierRoutes(app, deps) {
 
             const finalAuthRequestMapElement = finalAuthRequestMap[client_id_prefix];
 
+            const disabledMessage = x509SanDnsDisabledMessage(client_id_prefix);
+            if (disabledMessage) {
+                res.status(400).send(disabledMessage);
+                return;
+            }
+
             if (!finalAuthRequestMapElement?.[REQUEST_SIGNING_SUPPORT_MODES.SIGNED_REQUEST_SUPPORTED]) {
                 res.status(400).send(`Bad Request: ${client_id_prefix} does not support signed request, so by_reference mode is not possible`);
                 return;
@@ -283,6 +298,13 @@ function registerVerifierRoutes(app, deps) {
             return;
         }
 
+        const disabledMessage = x509SanDnsDisabledMessage(client_id_prefix);
+        if (disabledMessage) {
+            console.error('Error generating QR code:', disabledMessage);
+            res.status(400).send(disabledMessage);
+            return;
+        }
+
         if (request_mode === REQUEST_MODES.BY_REFERENCE) {
             if (!finalAuthRequestMapElement[REQUEST_SIGNING_SUPPORT_MODES.SIGNED_REQUEST_SUPPORTED]) {
                 const errorMessage = `Bad Request: ${client_id_prefix} does not support signed request, so by_reference mode is not possible`;
@@ -390,7 +412,7 @@ function registerVerifierRoutes(app, deps) {
     });
 
     // API for actual authorization request object
-    // client_id_prefix: pre-registered | redirect_uri | did (requires draft-23) | decentralized_identifier (requires version-1.0) | x509_hash (requires version-1.0)
+    // client_id_prefix: pre-registered | redirect_uri | did (requires draft-23) | decentralized_identifier (requires version-1.0) | x509_hash (requires version-1.0) | x509_san_dns (requires version-1.0)
     // API: /verifier/get-auth-request-obj/:sessionId/:client_id_prefix
     
     // Uses sessionId created during /verifier/:client_id_prefix/:request_mode request creation.
@@ -400,10 +422,10 @@ function registerVerifierRoutes(app, deps) {
 
     // API to generate QR codes for different client_id prefixes and request modes
     // API: /verifier/:client_id_prefix/:request_mode?spec=<spec_version>&signed=true|false&response_mode=<response_mode>&signing_alg=<signing_alg>
-    // client_id_prefix: pre-registered | redirect_uri | did (requires draft-23) | decentralized_identifier (requires version-1.0) | x509_hash (requires version-1.0)
+    // client_id_prefix: pre-registered | redirect_uri | did (requires draft-23) | decentralized_identifier (requires version-1.0) | x509_hash (requires version-1.0) | x509_san_dns (requires version-1.0)
     // request_mode: by_value | by_reference
     // response_mode: direct_post | direct_post.jwt
-    // signing_alg: EdDSA (default) | ES256, for pre-registered and did (the DID is then a did:jwk); x509_hash always signs with ES256
+    // signing_alg: EdDSA (default) | ES256, for pre-registered and did (the DID is then a did:jwk); x509_hash and x509_san_dns always sign with ES256
     app.get('/verifier/:client_id_prefix/:request_mode', async (req, res) => {
         await generateQrCode(req, res);
     });
@@ -414,7 +436,7 @@ function registerVerifierRoutes(app, deps) {
     // - Applies optional request overrides (dcql_query / presentation_definition) and signing options.
     // - Returns `{ qrCodeData, qrData, inputData }` on success, or a 4xx/5xx error message on failure.
     // Request params:
-    // - path.client_id_prefix: pre-registered | redirect_uri | did (requires draft-23) | decentralized_identifier (requires version-1.0) | x509_hash (requires version-1.0)
+    // - path.client_id_prefix: pre-registered | redirect_uri | did (requires draft-23) | decentralized_identifier (requires version-1.0) | x509_hash (requires version-1.0) | x509_san_dns (requires version-1.0)
     // - path.request_mode: by_value | by_reference
     // - query.spec: spec version (optional; if not provided, defaults to version-1.0
     // Request body (optional):

@@ -50,7 +50,8 @@ const CLIENT_ID_PREFIXES = {
     PRE_REGISTERED: "pre-registered",
     REDIRECT_URI: "redirect_uri",
     DECENTRALIZED_IDENTIFIER: "decentralized_identifier",
-    X509_HASH: "x509_hash"
+    X509_HASH: "x509_hash",
+    X509_SAN_DNS: "x509_san_dns"
 }
 
 // enum for the algorithm a request object is signed with

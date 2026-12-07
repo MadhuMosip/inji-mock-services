@@ -3,7 +3,8 @@ export const CLIENT_ID_PREFIXES = {
     PRE_REGISTERED: "pre-registered",
     REDIRECT_URI: "redirect_uri",
     DID: "did",
-    X509_HASH: "x509_hash"
+    X509_HASH: "x509_hash",
+    X509_SAN_DNS: "x509_san_dns"
 }
 
 // enum for spec versions
