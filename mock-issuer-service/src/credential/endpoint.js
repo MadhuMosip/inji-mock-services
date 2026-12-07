@@ -32,7 +32,7 @@ const CONFIG_TO_FORMAT = {
   SdJwtVerifiableCredential: "vc+sd-jwt",
   MdocVerifiableCredential: "mso_mdoc",
   MdocRevokedVerifiableCredential: "mso_mdoc",
-  MdocStatusListSuspendedCredential: "mso_mdoc",
+  MdocSuspendedVerifiableCredential: "mso_mdoc",
   MdocExpiredVerifiableCredential: "mso_mdoc",
   MdocStatusListInvalidCredential: "mso_mdoc",
   PhotoIdVerifiableCredential: "mso_mdoc",

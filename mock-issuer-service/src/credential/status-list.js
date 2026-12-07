@@ -43,7 +43,7 @@ export const MDOC_STATUS_OPTIONS = new Set(Object.keys(MDOC_ISSUE_PROFILES));
 export const MDOC_CONFIG_STATUS = {
   MdocVerifiableCredential: "valid",
   MdocRevokedVerifiableCredential: "revoked",
-  MdocStatusListSuspendedCredential: "suspended",
+  MdocSuspendedVerifiableCredential: "suspended",
   MdocExpiredVerifiableCredential: "expired",
   MdocStatusListInvalidCredential: "invalid-cwt",
 };

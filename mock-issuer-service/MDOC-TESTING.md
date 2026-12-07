@@ -46,7 +46,7 @@ Add this issuer to the web wallet config. `https://<your-ngrok-url>` is an examp
 |---|---|---|---|
 | mDL Valid | `MdocVerifiableCredential` | Status list **valid** | `/statuslists/1` |
 | mDL Revoked | `MdocRevokedVerifiableCredential` | Status list **revoked** | `/statuslists/1` |
-| mDL Suspended | `MdocStatusListSuspendedCredential` | Status list **suspended** | `/statuslists/1` |
+| mDL Suspended | `MdocSuspendedVerifiableCredential` | Status list **suspended** | `/statuslists/1` |
 | mDL Expired | `MdocExpiredVerifiableCredential` | Document expired; status list **valid** | `/statuslists/1` |
 | mDL Invalid Status | `MdocStatusListInvalidCredential` | Status-list CWT is invalid (often **Pending**) | `/statuslists/2` |
 | Photo ID | `PhotoIdVerifiableCredential` | No status list | — |
