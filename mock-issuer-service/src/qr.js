@@ -656,7 +656,7 @@ function renderPage(options, pin = null, configError = null, jsonFieldText = {})
                   : options.mdocStatus === "invalid-cwt"
                     ? "VALID bits; CWT signature is invalid"
                     : options.mdocStatus,
-              )} at ${escapeHtml(ISSUER)}/statuslists/${options.mdocStatus === "invalid-cwt" ? "invalid" : "1"}</code>
+              )} at ${escapeHtml(ISSUER)}/statuslists/${options.mdocStatus === "invalid-cwt" ? "2" : "1"}</code>
             </li>
             ` : ""}
           </ul>

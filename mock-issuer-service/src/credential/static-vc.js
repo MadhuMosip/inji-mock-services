@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs";
+
+const mdlPortrait = readFileSync(new URL("../../assets/erika-mustermann.jpg", import.meta.url));
+
 export const STATIC_LDP_VC = {
   "@context": [
     "https://www.w3.org/2018/credentials/v1",
@@ -77,15 +81,15 @@ export const STATIC_SD_JWT_VC = {
 
 export const STATIC_MDL_MDOC = {
   "org.iso.18013.5.1": {
-    "given_name": "Anup",
-    "family_name": "Kumar",
+    "given_name": "Rahul",
+    "family_name": "Sharma",
     "birth_date": "1990-01-01",
     "issue_date": "2023-01-01",
     "expiry_date": "2033-01-01",
     "issuing_country": "IN",
     "issuing_authority": "Ministry of Transport",
     "document_number": "ABC123456",
-    "portrait": Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
+    "portrait": mdlPortrait,
     "un_distinguishing_sign": "IND",
     "driving_privileges": [
       {

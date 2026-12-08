@@ -8,15 +8,14 @@ import { getIssuerCredential } from "./issuer-cert.js";
 // Bits are packed from the least significant bit.
 const STATUS_LISTS = {
   "1": { bits: 2, values: [0, 1, 2, 0] },
-  // Same packed bits as list 1, but the handler returns a CWT with a broken signature.
-  "invalid": { bits: 2, values: [0, 1, 2, 0], corruptSignature: true },
+  "2": { bits: 2, values: [0, 1, 2, 0], invalidCwt: true },
 };
 
 // Real status-list values only (bits=2): 0 valid, 1 revoked, 2 suspended.
 export const MDOC_STATUSES = {
-  valid: { idx: 0, givenName: "Valid", documentNumber: "MDL-VALID" },
-  revoked: { idx: 1, givenName: "Revoked", documentNumber: "MDL-REVOKED" },
-  suspended: { idx: 2, givenName: "Suspended", documentNumber: "MDL-SUSPENDED" },
+  valid: { idx: 0, documentNumber: "MDL-VALID" },
+  revoked: { idx: 1, documentNumber: "MDL-REVOKED" },
+  suspended: { idx: 2, documentNumber: "MDL-SUSPENDED" },
 };
 
 // Mock issuance profiles for QR/catalog. "expired" is NOT a status-list state —
@@ -26,16 +25,14 @@ export const MDOC_ISSUE_PROFILES = {
   ...MDOC_STATUSES,
   expired: {
     idx: 3,
-    givenName: "Expired",
     documentNumber: "MDL-EXPIRED",
     credentialExpired: true,
   },
-  // Status bits stay VALID (index 0). The referenced CWT signature is invalid.
   "invalid-cwt": {
     idx: 0,
-    givenName: "InvalidCwt",
     documentNumber: "MDL-INVALID-CWT",
-    listId: "invalid",
+    listId: "2",
+    invalidCwt: true,
   },
 };
 
@@ -121,6 +118,52 @@ export function readStatusBit(listBytes, index, bits = STATUS_LISTS["1"].bits) {
   return (inflated[byteIndex] >> shift) & ((1 << bits) - 1);
 }
 
+const STATUS_VALUE = { valid: 0, revoked: 1, suspended: 2 };
+const STATUS_NAME = { 0: "valid", 1: "revoked", 2: "suspended" };
+
+export function updateStatusListHandler(req, res) {
+  const configurationId = req.params.id;
+  const profileName = MDOC_CONFIG_STATUS[configurationId];
+  if (!profileName) {
+    return res.status(404).json({
+      error: "not_found",
+      error_description: `Unknown credential configuration id: ${configurationId}`,
+    });
+  }
+
+  const profile = MDOC_ISSUE_PROFILES[profileName];
+  const listId = profile.listId || "1";
+  const list = STATUS_LISTS[listId];
+  const index = profile.idx;
+  const status = req.body?.status;
+  const canUseInvalidCwt = Boolean(profile.invalidCwt) || Object.prototype.hasOwnProperty.call(list, "invalidCwt");
+
+  if (canUseInvalidCwt && status === "invalid") {
+    list.invalidCwt = true;
+    return res.json({
+      id: configurationId,
+      status: "invalid",
+    });
+  }
+
+  const value = STATUS_VALUE[status];
+  if (value === undefined) {
+    return res.status(400).json({
+      error: "invalid_request",
+      error_description: canUseInvalidCwt
+        ? "Request body must be {\"status\":\"valid\"|\"revoked\"|\"suspended\"|\"invalid\"}"
+        : "Request body must be {\"status\":\"valid\"|\"revoked\"|\"suspended\"}",
+    });
+  }
+
+  if (canUseInvalidCwt) list.invalidCwt = false;
+  list.values[index] = value;
+  return res.json({
+    id: configurationId,
+    status: STATUS_NAME[value],
+  });
+}
+
 export function statusListHandler(req, res) {
   const list = STATUS_LISTS[req.params.id];
   if (!list) {
@@ -129,12 +172,12 @@ export function statusListHandler(req, res) {
 
   const uri = statusListUri(req.params.id);
   const token = Buffer.from(createStatusListCwt(uri, list.bits, list.values));
-  if (list.corruptSignature) {
+  if (list.invalidCwt) {
     token[token.length - 1] ^= 0xff;
   }
   console.log(
     `Serving mDoc status list CWT at ${uri} bits=${list.bits} (${token.length} bytes)${
-      list.corruptSignature ? " signature=invalid" : ""
+      list.invalidCwt ? " cwt=invalid" : ""
     }`,
   );
   res.status(200);
